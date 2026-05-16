@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Gemini 3.1 Live Demo (Next.js)
 
-## Getting Started
+Projeto Next.js com uma implementacao de chat em tempo real usando Gemini Live.
 
-First, run the development server:
+A aplicacao cria um token efemero no servidor e conecta o cliente diretamente ao Live API.
+
+### 1) Configurar variaveis de ambiente
+
+Crie um arquivo `.env.local` na raiz:
+
+```bash
+GEMINI_API_KEY=sua_chave_do_google_ai_studio
+```
+
+### 2) Instalar dependencias
+
+```bash
+npm install
+```
+
+### 3) Rodar em desenvolvimento
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### O que foi implementado
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Rota server `POST /api/live-token` para emitir token efemero com `v1alpha`.
+- UI cliente em `app/page.tsx` para conectar, enviar texto em tempo real e desconectar.
+- Restricao de token para o modelo `gemini-3.1-flash-live-preview`.
 
-## Learn More
+### Observacoes
 
-To learn more about Next.js, take a look at the following resources:
+- Este demo usa `responseModalities: [TEXT]` para simplificar o fluxo inicial.
+- Para audio/video, basta evoluir o cliente para enviar chunks em `sendRealtimeInput`.
+- Nao exponha `GEMINI_API_KEY` no frontend.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run dev` inicia servidor de desenvolvimento
+- `npm run build` gera build de producao
+- `npm run start` sobe app em producao
+- `npm run lint` roda ESLint
 
-## Deploy on Vercel
+## Referencias
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Gemini Live API: https://ai.google.dev/gemini-api/docs/live-api
+- Ephemeral tokens: https://ai.google.dev/gemini-api/docs/live-api/ephemeral-tokens
+- Modelo: https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-live-preview
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
