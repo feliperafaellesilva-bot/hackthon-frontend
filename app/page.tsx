@@ -1,10 +1,25 @@
 "use client";
 
-import { GoogleGenAI, Modality, type FunctionCall, type FunctionDeclaration, type LiveServerMessage } from "@google/genai";
+import { GoogleGenAI, Modality, Type, type FunctionCall, type FunctionDeclaration, type LiveServerMessage, type Part } from "@google/genai";
 import { FormEvent, useRef, useState } from "react";
 
 const LIVE_MODEL = "gemini-3.1-flash-live-preview";
 const TEXT_MODEL = "gemini-2.5-flash";
+
+const searchProductsTool: FunctionDeclaration = {
+  name: "searchProducts",
+  description: "Busca produtos em uma base de dados simulada.",
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      query: {
+        type: Type.STRING,
+        description: "Descricao curta do produto que o usuario deseja comprar.",
+      },
+    },
+    required: ["query"],
+  },
+};
 
 type ChatMessage = {
   role: "user" | "model" | "system";
@@ -78,14 +93,21 @@ export default function Home() {
   const startSearchStreaming = (value: string) => {
     if (searchStreamTimerRef.current) {
       clearInterval(searchStreamTimerRef.current);
-     
-      
-          description: "Descricao curta do produto que o usuario deseja comprar.",
-        },
-      },
-      required: ["query"],
-      additionalProperties: false,
-    },
+    }
+    setSearchStreaming(true);
+    setSearchInput("");
+    let i = 0;
+    searchStreamTimerRef.current = setInterval(() => {
+      setSearchInput((prev) => prev + (value[i] || ""));
+      i++;
+      if (i >= value.length) {
+        if (searchStreamTimerRef.current) {
+          clearInterval(searchStreamTimerRef.current);
+          searchStreamTimerRef.current = null;
+        }
+        setSearchStreaming(false);
+      }
+    }, 40);
   };
 
   const runSearchProductsTool = (query: string) => {
@@ -243,16 +265,13 @@ export default function Home() {
               handleToolCalls(message.toolCall.functionCalls);
             }
 
-            const parts =
-              message?.serverContent?.modelTurn?.parts ??
-              message?.candidates?.[0]?.content?.parts ??
-              [];
+            const parts = message?.serverContent?.modelTurn?.parts ?? [];
             const text = parts
-              .map((part) => ("text" in part ? part.text : ""))
+              .map((part: Part) => ("text" in part ? part.text : ""))
               .filter(Boolean)
               .join("");
             const audioParts = parts
-              .map((part) => ("inlineData" in part ? part.inlineData : null))
+              .map((part: Part) => ("inlineData" in part ? part.inlineData : null))
               .filter((part): part is { data: string; mimeType?: string } => Boolean(part?.data));
             const transcript = message?.serverContent?.outputTranscription?.text ?? "";
             const transcriptFinished =
@@ -263,7 +282,7 @@ export default function Home() {
               setHighlightBanana(true);
             }
 
-            audioParts.forEach((audioPart) => {
+            audioParts.forEach((audioPart: { data: string; mimeType?: string }) => {
               if (audioPart.mimeType?.includes("audio/wav")) {
                 void scheduleWavAudio(audioPart.data);
               } else if (audioPart.mimeType?.includes("audio")) {
