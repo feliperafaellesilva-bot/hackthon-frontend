@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
+import AssistantOrb from "../components/AssistantOrb";
 
 const categories = [
   { id: "todos", label: "Tudo" },
@@ -226,7 +227,7 @@ function StoreContent() {
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-6 px-4 py-4 md:px-8">
             <Link href="/store" className="flex items-center gap-2">
               <Image 
-                src="/logo.png" 
+                src="/logo-isaac.png" 
                 alt="Isaac Shop Logo" 
                 width={180} 
                 height={60} 
@@ -235,7 +236,7 @@ function StoreContent() {
               />
             </Link>
             
-            <div className="flex flex-1 items-center">
+            <div className="flex flex-1 items-center gap-6">
               <div className="flex w-full max-w-2xl items-center rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 transition-colors focus-within:border-red-500 focus-within:bg-white">
                 <svg className="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -246,6 +247,7 @@ function StoreContent() {
                   className="w-full bg-transparent px-3 text-sm outline-none placeholder:text-slate-400"
                 />
               </div>
+              <AssistantOrb />
             </div>
 
             <div className="flex items-center gap-4 text-sm font-medium">
